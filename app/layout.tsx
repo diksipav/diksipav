@@ -41,7 +41,7 @@ export default function RootLayout({
       <body>
         <BgLayout>
           <Header />
-          {children}
+          <main className="flex-1">{children}</main>
           <Footer />
         </BgLayout>
       </body>

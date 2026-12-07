@@ -1,32 +1,22 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Layout from "./Layout";
 import Nav from "./Nav";
 
 const Header = () => {
-  const isHomePage = usePathname() === "/";
-
   return (
-    <div
-      className={`sticky px-5 md:px-11 top-0 z-20 transition-all duration-300 shadow-[0_4px_6px_-1px_rgba(20,20,20,0.1)] bg-background/90 backdrop-blur-md py-4 md:py-5
-        ${isHomePage ? "md:bg-transparent md:shadow-none" : ""}
-      `}
-    >
-      <div className="relative">
-        <div className="md:flex md:justify-between md:items-center md:relative md:h-full">
+    <header className="relative z-20">
+      <Layout className="pt-8 pb-10 md:pt-12 md:pb-14">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <Link
             href="/"
-            className="font-monospace text-[24px] leading-7 font-bold md:leading-10 h-full border-b-0 hover:border-b-0 w-28 md:w-fit"
+            className="font-monospace text-[20px] leading-7 font-bold px-0 border-b-0 hover:border-b-0"
           >
             dijana pavlović
           </Link>
-          <div className="flex items-center gap-6 h-full">
-            <Nav />
-          </div>
+          <Nav />
         </div>
-      </div>
-    </div>
+      </Layout>
+    </header>
   );
 };
 

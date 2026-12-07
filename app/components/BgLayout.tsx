@@ -8,14 +8,14 @@ interface LayoutProps {
 }
 
 const Layout = ({ children }: LayoutProps) => {
-  const enableBg =
-    usePathname() === "/" ||
-    usePathname() === "/blog/" ||
-    usePathname() === "/projects/";
+  const pathname = usePathname();
+  const enableBg = ["/", "/blog/", "/projects/", "/cover-letter/"].includes(
+    pathname,
+  );
 
   return (
     <div
-      className={`block bg-background}`}
+      className="flex min-h-screen flex-col bg-background"
       style={
         enableBg
           ? {

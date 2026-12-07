@@ -10,7 +10,7 @@ interface SidebarProps {
 
 const Sidebar = ({ headings }: SidebarProps) => {
   return (
-    <div className="hidden lg:block lg:w-[calc(50%-300px)] lg:fixed lg:top-[28vh] lg:left-6">
+    <div className="hidden lg:block lg:w-[calc(50%-380px)] lg:fixed lg:top-[28vh] lg:left-6">
       <nav className="flex flex-col gap-4 w-[157px] mx-auto">
         {headings
           .filter((heading) => heading.level === 2)

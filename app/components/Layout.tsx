@@ -2,11 +2,14 @@ import { ReactNode } from "react";
 
 interface LayoutProps {
   children: ReactNode;
+  className?: string;
 }
 
-const Layout = ({ children }: LayoutProps) => {
+// Centered single column shared by the header, footer and content pages.
+// Content width is 720px (760px minus px-5 padding on each side).
+const Layout = ({ children, className = "" }: LayoutProps) => {
   return (
-    <div className="px-5 sm:px-11 block sm:grid sm:grid-cols-[1fr_532_1fr] 2xl:grid-cols-[1fr_612_1fr] 3xl:grid-cols-[1fr_720_1fr]">
+    <div className={`mx-auto w-full max-w-[760px] px-5 ${className}`}>
       {children}
     </div>
   );

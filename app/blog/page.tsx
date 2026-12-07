@@ -1,9 +1,22 @@
 import { readFile } from "fs/promises";
 import { join } from "path";
 import { readdirSync } from "fs";
-import BlogCard from "@/components/BlogCard";
 import { BlogFrontmatter } from "@/hooks/useBlogs";
-import BackgroundCircles from "@/components/BackgroundCircles";
+import Layout from "@/components/Layout";
+import ListItem from "@/components/ListItem";
+import { createSlug } from "@/lib/utils";
+
+// "2024-03-25" -> "March 25, 2024". UTC so the day doesn't shift by timezone.
+const formatDate = (date: string) => {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+};
 
 async function getBlogs(): Promise<BlogFrontmatter[]> {
   try {
@@ -67,19 +80,21 @@ export default async function BlogsPage() {
   const blogs = await getBlogs();
 
   return (
-    <div className="px-5 sm:px-11">
-      <BackgroundCircles />
-      <div className="flex justify-start items-start min-h-[calc(100vh-90px-35px-112px)] sm:min-h-[calc(100vh-80px-35px-112px)] mt-28">
-        <div className="w-full max-w-3xl group [&>*:not(:last-child)]:mb-6">
-          {blogs.map((frontmatter) => (
-            <BlogCard
-              key={frontmatter.id}
-              frontmatter={frontmatter}
-              showDesc={false}
+    <>
+      <Layout>
+        <h1>Blog</h1>
+        <ul>
+          {blogs.map((blog) => (
+            <ListItem
+              key={blog.id}
+              title={blog.title}
+              href={blog.link || `/blog/${createSlug(blog.title)}`}
+              date={formatDate(blog.date)}
+              tags={blog.tags}
             />
           ))}
-        </div>
-      </div>
-    </div>
+        </ul>
+      </Layout>
+    </>
   );
 }

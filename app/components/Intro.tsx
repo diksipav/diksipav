@@ -27,15 +27,15 @@ const Intro = () => {
   ];
 
   return (
-    <div className="flex flex-col items-center lg:text-left">
+    <div className="flex flex-col items-start">
       <img
         src={profileImage.src}
         alt="Dijana Pavlovic profile image"
-        className="w-[180px] h-[180px] rounded-full mb-8 shadow-[0_4px_8px_0_rgba(0,0,0,0.2),0_6px_20px_0_rgba(0,0,0,0.19)] sm:ml-6"
+        className="w-[140px] h-[140px] rounded-full mb-8 shadow-[0_4px_8px_0_rgba(0,0,0,0.2),0_6px_20px_0_rgba(0,0,0,0.19)]"
       />
 
-      <div className="mb-4 text-center">
-        <h1 className="mx-auto">Software Engineer</h1>
+      <div className="mb-4">
+        <h1>Software Engineer</h1>
         <p className="text-md mb-4">
           Former (and maybe future) electronics engineer.
         </p>

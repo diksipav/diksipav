@@ -1,46 +1,34 @@
+"use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const links = [
+  { href: "/blog", label: "blog" },
+  { href: "/projects", label: "projects" },
+  { href: "/cover-letter", label: "cover letter" },
+  // { href: "/photos", label: "photos" },
+];
+
 const Nav = () => {
-  const isActive = (path: string) => {
-    return usePathname() === path;
-  };
+  const pathname = usePathname();
+  const isActive = (path: string) =>
+    pathname === path || pathname === `${path}/`;
 
   return (
-    <div className="mt-1 sm:mt-unset flex items-center gap-x-4 sm:gap-x-6 z-[1] relative justify-end h-full">
-      <Link
-        href="/blog"
-        className={`text-md hover:cursor-pointer ${
-          isActive("/blog/") ? "font-semibold" : "font-medium"
-        }`}
-      >
-        blog
-      </Link>
-      <Link
-        href="/projects"
-        className={`text-md hover:cursor-pointer ${
-          isActive("/projects/") ? "font-semibold" : "font-medium"
-        }`}
-      >
-        projects
-      </Link>
-      <Link
-        href="/cover-letter"
-        className={`text-md hover:cursor-pointer ${
-          isActive("/cover-letter/") ? "font-bold" : "font-medium"
-        }`}
-      >
-        cover letter
-      </Link>
-      {/*<Link
-        href="/photos"
-        className={`text-lg hover:cursor-pointer ${
-          isActive("/photos") ? "font-semibold" : "font-medium"
-        }`}
-      >
-        photos
-      </Link>*/}
-    </div>
+    <nav className="flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-1">
+      {links.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          className={`text-md hover:cursor-pointer ${
+            isActive(href) ? "font-bold" : "font-medium"
+          }`}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 };
 

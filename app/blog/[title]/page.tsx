@@ -87,13 +87,11 @@ export default async function BlogPostPage({
 
   return (
     <Layout>
-      <div>
-        <Sidebar headings={headings} />
-      </div>
+      <Sidebar headings={headings} />
       <div>
         {/* Main content area */}
         {frontmatter && (
-          <article className="pb-10 pt-14 prose prose-invert dark:prose-dark lg:prose-xl">
+          <article className="pb-10 prose prose-invert dark:prose-dark lg:prose-xl">
             <h1 className="text-4xl font-bold pb-1">{frontmatter.title}</h1>
             <p className="text-sm mb-6">
               {new Date(frontmatter.date).toLocaleDateString('en-US', {
@@ -128,8 +126,6 @@ export default async function BlogPostPage({
             />
           </article>
         )}
-        {/* Empty right column */}
-        <div className="grid-area-right hidden sm:block"></div>
       </div>
     </Layout>
   );

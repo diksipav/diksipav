@@ -1,8 +1,12 @@
+import Layout from "./Layout";
+
 const Footer = () => {
   return (
-    <div className="text-right pb-4 h-[35px] px-5 md:px-11">
-      <small className="text-sm text-[#ababab]">by diksipav - © 2026</small>
-    </div>
+    <footer>
+      <Layout className="pt-16 pb-6">
+        <small className="text-sm text-[#ababab]">by diksipav - © 2026</small>
+      </Layout>
+    </footer>
   );
 };
 
