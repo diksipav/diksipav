@@ -18,7 +18,7 @@ const Sidebar = ({ headings }: SidebarProps) => {
             <a
               key={heading.id}
               href={`#${heading.id}`}
-              className="text-[11px] text-[#ababab] hover:text-secondary/90 leading-5 border-none hover:border-none transition-colors duration-300"
+              className="text-[13px] text-[#ababab] hover:text-secondary/90 leading-5 border-none hover:border-none transition-colors duration-300"
             >
               {heading.text}
             </a>

@@ -1,7 +1,7 @@
 export default {
   'pre[class*="language-"]': {
     color: '#d4d4d4',
-    fontSize: '13px',
+    fontSize: '15px',
     textShadow: 'none',
     fontFamily:
       'Menlo, Monaco, Consolas, "Andale Mono", "Ubuntu Mono", "Courier New", monospace',
@@ -26,7 +26,7 @@ export default {
   },
   'code[class*="language-"]': {
     color: '#d4d4d4',
-    fontSize: '13px',
+    fontSize: '15px',
     textShadow: 'none',
     fontFamily:
       'Menlo, Monaco, Consolas, "Andale Mono", "Ubuntu Mono", "Courier New", monospace',

@@ -17,7 +17,7 @@ export default function PhotographyPage() {
           </div>
 
           <div className="text-center mx-auto">
-            <h2 className="text-[28px] mb-6 max-w-none leading-tight mx-auto uppercase tracking-widest">
+            <h2 className="text-[30px] mb-6 max-w-none leading-tight mx-auto uppercase tracking-widest">
               Everything changes and nothing stands still
             </h2>
             <p className="md:text-lg max-w-3xl mx-auto leading-relaxed">

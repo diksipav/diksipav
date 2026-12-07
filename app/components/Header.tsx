@@ -9,7 +9,7 @@ const Header = () => {
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <Link
             href="/"
-            className="font-monospace text-[20px] leading-7 font-bold px-0 border-b-0 hover:border-b-0"
+            className="font-monospace text-[22px] leading-7 font-bold px-0 border-b-0 hover:border-b-0"
           >
             dijana pavlović
           </Link>

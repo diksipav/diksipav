@@ -1,8 +1,15 @@
 import type { Metadata } from 'next';
+import { Inconsolata } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BgLayout from '@/components/BgLayout';
 import '@/globals.css';
+
+const inconsolata = Inconsolata({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-inconsolata',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Software Engineer & Consultant | Insights on Tech, AI & Software',
@@ -37,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inconsolata.variable}>
       <body>
         <BgLayout>
           <Header />

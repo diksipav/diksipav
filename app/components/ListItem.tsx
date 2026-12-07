@@ -26,7 +26,7 @@ const ListItem = ({ title, href, date, tags }: ListItemProps) => {
           {title}
         </Link>
       )}
-      <p className="text-[0.8rem] mt-2 mb-0 leading-normal text-[#ababab]">
+      <p className="text-[calc(0.8rem+2px)] mt-2 mb-0 leading-normal text-[#ababab]">
         <time>{date}</time>
         {tagList && <> • {tagList}</>}
       </p>
