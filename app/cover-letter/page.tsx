@@ -1,6 +1,7 @@
 import { readFile } from "fs/promises";
 import { join } from "path";
 import ReactMarkdown from "react-markdown";
+import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import type { Metadata } from "next";
 
@@ -27,7 +28,7 @@ export default async function CoverLetterPage() {
     <div className="px-5 sm:px-11 min-h-[calc(100vh-80px-35px)] my-10 md:my-20">
       <div className="max-w-[720px] mx-auto py-8">
         <article className="prose prose-invert dark:prose-dark lg:prose-xl max-w-none">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]}>{content}</ReactMarkdown>
         </article>
       </div>
     </div>
