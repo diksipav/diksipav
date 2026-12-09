@@ -100,7 +100,7 @@
 
   p {
     font-size: 17px;
-    line-height: 1.8;
+    line-height: 1.6;
     margin: 0 0 24px;
   }
 
@@ -315,7 +315,7 @@
   section[data-footnotes] p {
     @apply mb-3;
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.5;
   }
 
   section[data-footnotes] ul {

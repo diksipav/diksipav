@@ -214,10 +214,9 @@ but the counter only moved by one. That's a *lost update*.
 
 x86 can also write this as a single instruction, `addq $1, counter(%rip)`, but that doesn't help:
 inside the CPU it's still split into the same read-modify-write, and another core can slip in
-between them. We'll see how x86 makes it truly atomic later.
-
-If you want to really understand how the CPU, registers and memory work together, read
-[CS:APP](https://csapp.cs.cmu.edu/). In my opinion it's one of the best books on computer architecture for programmers.
+between them. We'll see how x86 makes it truly atomic later. If you want to really understand how the CPU, 
+registers and memory work together, read [CS:APP](https://csapp.cs.cmu.edu/). In my opinion it's one of 
+the best books on computer architecture.
 
 Similarly, a value that is too big for the CPU to write in one go (for example a 128-bit value, or a
 64-bit value on a 32-bit CPU) can be written in two halves, so another thread may read half old,
