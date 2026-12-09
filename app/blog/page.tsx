@@ -4,7 +4,6 @@ import { readdirSync } from "fs";
 import { BlogFrontmatter } from "@/hooks/useBlogs";
 import Layout from "@/components/Layout";
 import ListItem from "@/components/ListItem";
-import { createSlug } from "@/lib/utils";
 
 // "2024-03-25" -> "March 25, 2024". UTC so the day doesn't shift by timezone.
 const formatDate = (date: string) => {
@@ -18,7 +17,9 @@ const formatDate = (date: string) => {
   });
 };
 
-async function getBlogs(): Promise<BlogFrontmatter[]> {
+type Blog = BlogFrontmatter & { slug: string };
+
+async function getBlogs(): Promise<Blog[]> {
   try {
     const blogsPath = join(process.cwd(), "public/content/blogs");
     const files = readdirSync(blogsPath);
@@ -47,6 +48,8 @@ async function getBlogs(): Promise<BlogFrontmatter[]> {
         });
 
         return {
+          // The URL is the file name, so titles can contain any characters.
+          slug: filename.replace(/\.md$/, ""),
           id: frontmatter.id,
           title: frontmatter.title,
           desc: frontmatter.desc,
@@ -61,7 +64,7 @@ async function getBlogs(): Promise<BlogFrontmatter[]> {
     });
 
     const loadedBlogs = (await Promise.all(blogPromises)).filter(
-      (blog): blog is BlogFrontmatter => blog !== null,
+      (blog): blog is Blog => blog !== null,
     );
 
     // Sort blogs by date in descending order
@@ -83,12 +86,12 @@ export default async function BlogsPage() {
     <>
       <Layout>
         <h1>Blog</h1>
-        <ul>
+        <ul className="max-w-[560px]">
           {blogs.map((blog) => (
             <ListItem
               key={blog.id}
               title={blog.title}
-              href={blog.link || `/blog/${createSlug(blog.title)}`}
+              href={blog.link || `/blog/${blog.slug}`}
               date={formatDate(blog.date)}
               tags={blog.tags}
             />

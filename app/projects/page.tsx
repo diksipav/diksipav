@@ -26,7 +26,7 @@ export default async function ProjectsPage() {
   return (
     <Layout>
       <h1>Projects</h1>
-      <ul>
+      <ul className="max-w-[560px]">
         {projects.map((project) => (
           <ListItem key={project.href} {...project} />
         ))}

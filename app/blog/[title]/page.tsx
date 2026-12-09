@@ -3,6 +3,7 @@ import { join } from 'path';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import vscDarkPlus from '@/lib/vsc-dark-plus';
+import '@/lib/prism-gas'; // AT&T x86-64 assembly highlighting for ```asm blocks
 import Layout from '@/components/Layout';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
@@ -72,7 +73,8 @@ export default async function BlogPostPage({
 }: {
   params: Promise<{ title: string }>;
 }) {
-  const { title } = await params;
+  const { title: rawTitle } = await params;
+  const title = decodeURIComponent(rawTitle);
   const blogData = await getBlogPost(title);
 
   if (!blogData) {
@@ -105,6 +107,14 @@ export default async function BlogPostPage({
               rehypePlugins={[rehypeRaw, rehypeSlug]}
               remarkPlugins={[remarkGfm]}
               components={{
+                // Let wide tables scroll sideways on small screens.
+                table({ node, ...props }) {
+                  return (
+                    <div className="table-wrapper">
+                      <table {...props} />
+                    </div>
+                  );
+                },
                 code({ node, className, children, ...props }) {
                   const match = /language-(\w+)/.exec(className || '');
                   return match ? (

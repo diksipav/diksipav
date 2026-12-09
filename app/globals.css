@@ -124,7 +124,7 @@
 
   h2 {
     @apply mt-8 mb-4;
-    font-size: 26px;
+    font-size: 30px;
     color: hsl(var(--foreground));
   }
 
@@ -229,6 +229,30 @@
 
   .color-dot {
     @apply w-6 h-6 rounded-full border-2 border-white/20 shadow-lg;
+  }
+
+  /* Tables in blog posts (markdown tables via remark-gfm) */
+  .table-wrapper {
+    @apply w-full overflow-x-auto mt-2 mb-8;
+  }
+
+  table {
+    @apply w-full border-collapse text-left;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  th,
+  td {
+    @apply border border-border px-3 py-2 align-top;
+  }
+
+  th {
+    @apply font-semibold text-foreground bg-card;
+  }
+
+  td {
+    color: hsl(var(--muted-foreground));
   }
 
   blockquote {
