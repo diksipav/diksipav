@@ -2,8 +2,9 @@
 id: abc7b1f0-0017-11ea-9149-d386e8a6bf6f
 title: Atomics & Memory Ordering Part-1: Your Code Doesn't Run In The Order You Wrote It
 date: 2026-12-09
-desc: ''
-seoTags: Atomics, memory ordering, Rust atomics, compiler reordering, CPU reordering, store buffer, data race, race condition, concurrency, multithreading, x86-64.
+desc: The first post in a series on atomics, locks and memory ordering. It shows how the compiler and the CPU reorder the code you write, and how that can lead to data races, undefined behavior or bugs you didn't expect.
+seoDesc: How the compiler and CPU reorder your code, and why that leads to data races and surprising bugs. Part 1 of a series on atomics and memory ordering.
+seoTags: 'Atomics, memory ordering, Rust atomics, compiler reordering, CPU reordering, store buffer, data race, race condition, concurrency, multithreading, x86-64'
 tags: '#software #rust'
 ---
 <!--

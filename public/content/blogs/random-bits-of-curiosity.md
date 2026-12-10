@@ -2,8 +2,9 @@
 id: gag7b1f0-0017-11ea-9149-d386e8a6bfaa
 title: Random bits of curiosity
 date: 2026-09-31
-desc: Random thoughts and curiosity follow-ups about Rust and systems eng.
-seoDesc: ''
+desc: 'Short notes from my curiosity rabbit holes in Rust and systems programming, starting with where a string literal lives in the binary and in memory.'
+seoDesc: "Where does a Rust string literal live? How &'static str ends up in .rodata, how the compiler tracks it, and what happens at runtime."
+seoTags: "Rust, string literals, &'static str, .rodata, ELF, binary sections, stack frame, compilers, systems programming"
 tags: '#rust'
 ---
 

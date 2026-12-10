@@ -4,6 +4,7 @@ title: What is quantum computing?
 date: 2025-05-30
 desc: Imagine trying to design a life-saving drug by predicting exactly how complex molecules will interact, or optimizing global shipping routes with millions of variables in real time.
 seoDesc: Explore how quantum computing's qubits, superposition, and entanglement are revolutionizing drug discovery, logistics, AI, and cryptography in the NISQ era.
+seoTags: 'quantum computing, qubits, superposition, entanglement, NISQ, quantum algorithms, quantum hardware, cryptography, drug discovery, logistics'
 tags: '#quantum-computing'
 ---
 

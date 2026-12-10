@@ -2,8 +2,9 @@
 id: aa37b1f0-0017-11ea-9149-d386e8a6bf6f
 title: Efficient way to read string files in Rust
 date: 2024-03-25
-desc: Today, we will explore a few different methods for reading files in Rust. As a frontend engineer with a huge curiosity for backend and low-level systems, experimenting with Rust has been quite an enjoyable journey.
-seoTags: Explore efficient methods for reading string files in Rust in this detailed guide. Learn about various approaches, performance insights, and practical tips.
+desc: "Today we'll explore a few ways to read files in Rust. As a frontend engineer with a huge curiosity for backend and low-level systems, I've really enjoyed experimenting with Rust."
+seoDesc: 'Comparing ways to read text files in Rust, from read_to_string to BufReader with a reusable buffer, with benchmarks, buffer sizes and system calls.'
+seoTags: 'Rust, read file, read_to_string, BufReader, file I/O, buffered reading, performance, system calls, grep, CLI'
 tags: '#software #rust'
 ---
 

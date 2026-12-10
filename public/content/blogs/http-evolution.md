@@ -1,9 +1,10 @@
 ---
 id: 1a37b1f0-0017-11ea-9149-d386e8a6bfaa
-title: HTTP evolution (part 1 - HTTP/1 & HTTP/2)
+title: HTTP evolution (HTTP/1 & HTTP/2)
 date: 2024-09-21
-desc: Did you know that HTTP/3 is available? The majority of big browsers support it, and some big domains like Youtube, Facebook, Google, CNN already use it!
-seoDesc: Explore the evolution of HTTP from its beginnings to HTTP/2 in this in-depth post. Learn about the key differences, improvements, and how these protocols impact web performance.
+desc: "Did you know that HTTP/3 is already here? Most major browsers support it, and big sites like YouTube, Facebook, Google and CNN already use it. But first, let's see how we got here."
+seoDesc: 'How HTTP evolved from HTTP/1.0 to HTTP/2: persistent connections, pipelining, head-of-line blocking, multiplexing, header compression and server push.'
+seoTags: 'HTTP, HTTP/1.0, HTTP/1.1, HTTP/2, HTTP/3, TCP, head-of-line blocking, pipelining, multiplexing, header compression, server push, web performance, computer networking'
 tags: '#software #computer-networking'
 ---
 
@@ -229,4 +230,4 @@ these newer environments, where latency and packet loss are more common.
 
 ---
 
-Need a ☕ now. Stay tuned for the next post on HTTP/3 and QUIC! 🚀 
+Need a ☕ now. Stay tuned for the next post on HTTP/3 and QUIC! 🚀

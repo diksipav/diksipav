@@ -3,7 +3,8 @@ id: 2a37b1f0-0017-11ea-9149-d386e8a6bfaa
 title: Networks and protocols 101 — how the Internet connects the world
 date: 2024-09-15
 desc: This post is the first in a series exploring the Internet and some networking protocols. In this introduction, we'll define what the Internet is, who its members are, and how they communicate with one another.
-seoDesc: This post explains what is the Internet, who are its members, and how they communicate between each other. 
+seoDesc: 'What the Internet is, how end systems, routers, switches and ISPs connect, and how protocol layers (TCP/IP and OSI) let them communicate.'
+seoTags: 'Internet, computer networking, network protocols, TCP/IP model, OSI model, protocol layering, routers, switches, ISP, packet switching'
 tags: '#software #computer-networking'
 ---
 

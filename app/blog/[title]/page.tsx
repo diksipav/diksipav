@@ -12,12 +12,15 @@ import rehypeSlug from 'rehype-slug';
 import { collectHeadings, Heading } from '@/lib/utils';
 import { remark } from 'remark';
 import { readdirSync } from 'fs';
+import type { Metadata } from 'next';
 
 interface BlogFrontmatter {
   id: string;
   title: string;
   desc: string;
   date: string;
+  seoDesc?: string;
+  seoTags?: string;
 }
 
 export async function generateStaticParams() {
@@ -59,13 +62,59 @@ async function getBlogPost(title: string) {
         title: extractedFrontmatter.title,
         desc: extractedFrontmatter.desc,
         date: extractedFrontmatter.date,
-      },
+        seoDesc: extractedFrontmatter.seoDesc,
+        seoTags: extractedFrontmatter.seoTags,
+      } as BlogFrontmatter,
       content,
     };
   } catch (error) {
     console.error('Error loading blog post:', error);
     return null;
   }
+}
+
+// Builds the <title> and <meta> tags in each post's HTML <head>, so search
+// engines and link previews (LinkedIn, X, Slack) show this post, not the
+// generic blog metadata from app/blog/layout.tsx.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ title: string }>;
+}): Promise<Metadata> {
+  const { title: rawTitle } = await params;
+  const slug = decodeURIComponent(rawTitle);
+  const blogData = await getBlogPost(slug);
+  if (!blogData) return {};
+
+  const { title, desc, date, seoDesc, seoTags } = blogData.frontmatter;
+  // seoDesc is the short (~155 chars) search snippet; fall back to desc.
+  const description = seoDesc || desc || undefined;
+  const keywords = seoTags
+    ?.split(',')
+    .map((tag) => tag.trim().replace(/\.$/, ''))
+    .filter(Boolean);
+  const url = `https://www.diksipav.com/blog/${slug}/`;
+
+  return {
+    title,
+    description,
+    keywords,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'article',
+      publishedTime: date,
+      authors: ['Dijana Pavlovic'],
+      images: ['https://www.diksipav.com/profile.png'],
+    },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+    },
+  };
 }
 
 export default async function BlogPostPage({
@@ -94,7 +143,18 @@ export default async function BlogPostPage({
         {/* Main content area */}
         {frontmatter && (
           <article className="pb-10 prose prose-invert dark:prose-dark lg:prose-xl">
-            <h1 className="text-4xl font-bold pb-1">{frontmatter.title}</h1>
+            <h1 className="text-4xl font-bold pb-1">
+              {/* Keep hyphenated words like "Part-1" on one line. */}
+              {frontmatter.title.split(/(\S*-\S*)/).map((part, i) =>
+                part.includes('-') ? (
+                  <span key={i} className="whitespace-nowrap">
+                    {part}
+                  </span>
+                ) : (
+                  part
+                ),
+              )}
+            </h1>
             <p className="text-sm mb-6">
               {new Date(frontmatter.date).toLocaleDateString('en-US', {
                 year: 'numeric',

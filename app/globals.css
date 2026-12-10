@@ -110,6 +110,8 @@
   h4,
   h5 {
     @apply text-foreground font-bold leading-tight m-0;
+    /* Fill lines normally, but don't leave one lonely word on the last line. */
+    text-wrap: pretty;
   }
 
   h4 {
@@ -117,7 +119,7 @@
   }
 
   h1 {
-    @apply py-1.5 px-0 pb-6 max-w-[500px] 2xl:max-w-[580px];
+    @apply py-1.5 px-0 pb-6;
     color: hsl(var(--foreground));
     font-size: 32px;
   }
