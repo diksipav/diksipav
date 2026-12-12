@@ -10,7 +10,7 @@ Although much of my prior experience was in JS and TS, I've spent the past year 
 
 As I have deepened my understanding, I have come to see programming languages primarily as tools. What interests me about them is how runtimes work, why languages are designed the way they are, what are pros and cons of different paradigms...
 
-Previously, I thought the problem was JavaScript because so much was abstracted away. For a long time, I looked for a JS book or course that would explain what a socket or port is, or how the file system works. Realizing that these topics are not the responsibility of a JS book, because they are not unique to JS, was an important moment for me. I appreciate JS, Node, and the vast world of the web and browsers much more now. That said, I still believe that systems work will make me a stronger engineer (well `libuv` is still written in C).
+Previously, I had a problem with JavaScript because I felt that too much is abstracted away. For a long time, I looked for a JS book or course that would explain what a socket or port is, or how the file system works. Finally, I realised this isn't a JS book responsibility. I appreciate JS, Node, and the vast world of the web and browsers much more now. That said, I still believe that systems work will make me a stronger engineer (well `libuv` is still written in C).
 
 I am naturally curious, but I also recognize the importance of choosing a direction and growing deeply within it. I am now looking for a role where I can apply my product-engineering experience, continue deepening my systems knowledge, and contribute to challenging infrastructure or backend problems.
 
