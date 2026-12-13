@@ -296,4 +296,4 @@ Each of these has its own tools and solutions, we may look at them in a later po
 - Bryant & O'Hallaron, [*Computer Systems: A Programmer's Perspective*](https://csapp.cs.cmu.edu/)
 - Jeff Preshing, [Memory Ordering at Compile Time](https://preshing.com/20120625/memory-ordering-at-compile-time/)
 - Jeff Preshing, [Memory Reordering Caught in the Act](https://preshing.com/20120515/memory-reordering-caught-in-the-act/)
-- Russ Cox, [Hardware Memory Models](https://research.swtch.com/hwmm)
+- Russ Cox, [Memory Models](https://research.swtch.com/mm)
