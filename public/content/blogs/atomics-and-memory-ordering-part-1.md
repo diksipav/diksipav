@@ -34,6 +34,8 @@ completely. The only promise they make is that the **observable behaviour of a s
 stays the same: the program must behave as if it ran in the order you wrote it, from that thread's 
 point of view.
 
+Throughout the series I'll mostly use Rust code, AT&T assembly dialect and pseudocode where necessary. 
+
 ## One thread: reordering you never notice
 
 Let's consider just one thread for now. If we write:
