@@ -31,7 +31,7 @@ As a former frontend engineer, I believed for a very long time that my code exec
 order I wrote it. Ofc it doesn't. Both the **compiler** and the **processor** constantly rearrange
 our code to make it faster. They can reorder instructions, merge them, and remove them
 completely. The only promise they make is that the <mark>**observable behaviour of a single thread
-stays the same**</mark>: the program must behave as if it ran in the order you wrote it, from that thread's 
+stays the same:**</mark> the program must behave as if it ran in the order you wrote it, from that thread's 
 point of view.
 
 I'll mostly use Rust code, AT&T assembly dialect, and pseudocode throughout the series.

@@ -257,6 +257,18 @@
     color: hsl(var(--muted-foreground));
   }
 
+  /* Highlighted text in blog posts: <mark>...</mark> */
+  .prose mark {
+    color: hsl(var(--primary));
+    background-color: hsl(var(--primary) / 0.12);
+    padding: 0 0.2em;
+    border-radius: 3px;
+  }
+
+  .prose mark strong {
+    color: inherit;
+  }
+
   blockquote {
     border: 1px solid hsl(var(--primary));
     @apply my-6 -mx-6 px-6 py-5 rounded-none sm:rounded-sm shadow-lg;
