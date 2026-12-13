@@ -28,7 +28,7 @@ and I'd like to share what I've learned. This is the first post in a series wher
 Let's start with why we need atomics and memory ordering at all.
 
 As a former frontend engineer, I believed for a very long time that my code executes in the
-order I wrote it. Ofc it doesn't. Both the **compiler** and the **processor** constantly rearrange
+order I wrote it. Ofc it doesn't. Both the **compiler** and the **processor (hardware)** constantly rearrange
 our code to make it faster. They can reorder instructions, merge them, and remove them
 completely. The only promise they make is that the <mark>**observable behaviour of a single thread
 stays the same:**</mark> the program must behave as if it ran in the order you wrote it, from that thread's 
@@ -109,7 +109,7 @@ We need a way to say: "the write to `ready` must not become visible before the w
 ### Example 2: the loop that never ends
 
 This one is interesting. Imagine a worker thread that spins until another thread tells it
-to stop (pseudocode again, can't happen in safe Rust, in other languages it can and it results in a data race or undefined behavior, depending on the language):
+to stop (pseudocode again, can't happen in safe Rust, “in other languages it compiles, but it’s a data race):
 
 ```rust
 // shared
@@ -149,11 +149,7 @@ a modern CPU chip. The good news is that caches are kept **coherent** by the har
 protocols like [MESI](https://en.wikipedia.org/wiki/MESI_protocol)): once a write reaches a core's L1 
 cache, other cores won't keep seeing an old value of that location from their own caches.
 
-The trouble starts **before the cache**. Each core has a small **store buffer**. When a core performs
-a write, it puts the write in the store buffer and moves on immediately with other work, instead of waiting until
-the write reaches the cache. The buffered writes then flash to the cache in the background. Without
-this, every write would stall the core. The core that made the write sees its own buffered writes. 
-**Other cores don't**, until the write leaves the buffer.
+The trouble starts **before the cache**. Each core has a small **store buffer**. When a core performs a write, it puts the write in the store buffer and moves on immediately with other work, instead of waiting until the write reaches the cache. The buffered writes then flush to the cache in the background. Without this, every write would stall the core. The core that made the write sees its own buffered writes. **Other cores don't**, until the write leaves the buffer.
 
 Now consider two threads, each trying to enter a critical section. This is the core idea of
 classic locking algorithms like Dekker's and Peterson's (pseudocode):
@@ -291,9 +287,9 @@ Each of these has its own tools and solutions, we may look at them in a later po
 
 ## Learn more
 
-- Mara Bos, [*Rust Atomics and Locks*](https://marabos.nl/atomics/)
+- Mara Bos [*Rust Atomics and Locks*](https://marabos.nl/atomics/)
 - Herb Sutter [C++ and beyond: atomic weapons](https://www.youtube.com/watch?v=A8eCGOqgvH4)
-- Bryant & O'Hallaron, [*Computer Systems: A Programmer's Perspective*](https://csapp.cs.cmu.edu/)
-- Jeff Preshing, [Memory Ordering at Compile Time](https://preshing.com/20120625/memory-ordering-at-compile-time/)
-- Jeff Preshing, [Memory Reordering Caught in the Act](https://preshing.com/20120515/memory-reordering-caught-in-the-act/)
-- Russ Cox, [Memory Models](https://research.swtch.com/mm)
+- Bryant & O'Hallaron [*Computer Systems: A Programmer's Perspective*](https://csapp.cs.cmu.edu/)
+- Jeff Preshing [Memory Ordering at Compile Time](https://preshing.com/20120625/memory-ordering-at-compile-time/)
+- Jeff Preshing [Memory Reordering Caught in the Act](https://preshing.com/20120515/memory-reordering-caught-in-the-act/)
+- Russ Cox [Memory Models](https://research.swtch.com/mm)
