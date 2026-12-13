@@ -31,8 +31,8 @@ As a former frontend engineer, I believed for a very long time that my code exec
 order I wrote it. Ofc it doesn't. Both the **compiler** and the **processor** constantly rearrange
 our code to make it faster. They can reorder instructions, merge them, and remove them
 completely. The only promise they make is that the **observable behaviour of a single thread**
-stays the same. This is often called the *as-if* rule: the program must behave *as if* it ran in
-the order you wrote it, from that thread's point of view.
+stays the same: the program must behave as if it ran in the order you wrote it, from that thread's 
+point of view.
 
 ## One thread: reordering you never notice
 
