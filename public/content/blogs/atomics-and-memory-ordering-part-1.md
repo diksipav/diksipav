@@ -30,11 +30,11 @@ Let's start with why we need atomics and memory ordering at all.
 As a former frontend engineer, I believed for a very long time that my code executes in the
 order I wrote it. Ofc it doesn't. Both the **compiler** and the **processor** constantly rearrange
 our code to make it faster. They can reorder instructions, merge them, and remove them
-completely. The only promise they make is that the **observable behaviour of a single thread**
-stays the same: the program must behave as if it ran in the order you wrote it, from that thread's 
+completely. The only promise they make is that the <mark>**observable behaviour of a single thread
+stays the same**</mark>: the program must behave as if it ran in the order you wrote it, from that thread's 
 point of view.
 
-Throughout the series I'll mostly use Rust code, AT&T assembly dialect and pseudocode where necessary. 
+I'll mostly use Rust code, AT&T assembly dialect, and pseudocode throughout the series.
 
 ## One thread: reordering you never notice
 
@@ -73,10 +73,8 @@ it happened in program order.
 
 ## Multiple threads: the illusion breaks
 
-Here's the catch: **the compiler optimises each thread in isolation.** It doesn't know which
-memory is shared with other threads, or when those threads read or write it. And the CPU's
-"as if in order" guarantee is also only for the thread itself. **Another thread looking at the same
-memory can see the effects in a different order.**
+Here's the catch: <mark>**the compiler optimises each thread in isolation.**</mark> It doesn't know which
+memory is shared with other threads, or when those threads read or write it. <mark>**Another thread looking at the same memory can see the effects in a different order.**</mark>
 
 ### Example 1: publishing data with a flag
 
@@ -103,15 +101,15 @@ And even if the compiler keeps the order, on CPUs with a weaker memory model (li
 in your phone and in Apple Silicon Macs), the hardware itself may make the write to `ready`
 visible to other cores before the write to `data`.
 
-So thread B can see `ready == true` and still read the **old** value of `data`, `0`. In Rust and C++ 
-this program has a *data race* (more on that below), which is **undefined behaviour**, so formally anything can happen.
+So thread B can see `ready == true` and still read the old value of `data`, 0. In Rust and C++ 
+this program has a **data race** (more on that below), which is **undefined behaviour**, so formally anything can happen.
 
 We need a way to say: "the write to `ready` must not become visible before the write to `data`."
 
 ### Example 2: the loop that never ends
 
-This one is really crazy. Imagine a worker thread that spins until another thread tells it
-to stop (pseudocode again, this can never happen in safe Rust, in other languages this can happen and it can result in a data race or undefined behavior, depending on the language):
+This one is interesting. Imagine a worker thread that spins until another thread tells it
+to stop (pseudocode again, can't happen in safe Rust, in other languages it can and it results in a data race or undefined behavior, depending on the language):
 
 ```rust
 // shared
@@ -151,7 +149,7 @@ a modern CPU chip. The good news is that caches are kept **coherent** by the har
 protocols like [MESI](https://en.wikipedia.org/wiki/MESI_protocol)): once a write reaches a core's L1 
 cache, other cores won't keep seeing an old value of that location from their own caches.
 
-The trouble starts *before* the cache. Each core has a small **store buffer**. When a core performs
+The trouble starts **before the cache**. Each core has a small **store buffer**. When a core performs
 a write, it puts the write in the store buffer and moves on immediately with other work, instead of waiting until
 the write reaches the cache. The buffered writes then flash to the cache in the background. Without
 this, every write would stall the core. The core that made the write sees its own buffered writes. 
@@ -167,13 +165,17 @@ let mut flag2 = 0;
 
 // Thread 1                       
 flag1 = 1;              // (1)    
-if flag2 == 0 {         // (2)    
-    // enter critical section         
+if flag2 != 0 {         // (2)    
+    // resolve contention
+} else {
+    // enter critical section
 }
 
 // Thread 2
 flag2 = 1;              // (3)
-if flag1 == 0 {         // (4)
+if flag1 != 0 {         // (4)
+    // resolve contention
+} else {
     // enter critical section
 }
 ```
@@ -189,7 +191,7 @@ see the first thread's write. But here's what can actually happen:
 | (store buffer drains later)                 | (store buffer drains later)                 |
 
 
-Both threads read `0`, and both enter the critical section. Each core did its write *before* its
+Both threads read 0, and both enter the critical section. Each core did its write before its
 read, but to the other core it looks as if the read happened first. In effect, the store was
 reordered after a later load.
 
@@ -213,19 +215,19 @@ movq %rax, counter(%rip)    # 3. store: copy rax back into counter in memory
 
 Each thread has its own registers, but `counter` lives in shared memory. If two threads run this
 at the same time, both can load `5`, both compute `6`, and both store `6`. Two increments happened,
-but the counter only moved by one. That's a *lost update*.
+but the counter only moved by one. That's a **lost update**.
 
 x86 can also write this as a single instruction, `addq $1, counter(%rip)`, but that doesn't help:
-inside the CPU it's still split into the same read-modify-write, and another core can slip in
-between them. We'll see how x86 makes it truly atomic later. If you want to really understand how the CPU, 
-registers and memory work together, read [CS:APP](https://csapp.cs.cmu.edu/). In my opinion it's one of 
+inside the CPU it's still split into the same **read-modify-write flow**, and another core can slip in
+between them. We'll see how x86 makes it truly atomic later. If you want to understand how the CPU, 
+registers and memory work together, read [CS:APP](https://csapp.cs.cmu.edu/). Imo it's one of 
 the best books on computer architecture.
 
 Similarly, a value that is too big for the CPU to write in one go (for example a 128-bit value, or a
 64-bit value on a 32-bit CPU) can be written in two halves, so another thread may read half old,
-half new: a *torn* read.
+half new: **a torn read**.
 
-**Atomic** operations solve this: an atomic operation happens as one indivisible step, so no other thread can observe it half-done. Under the hood, a read-modify-write atomic operation still involves a load, a modification, and a store, but the hardware guarantees that no other core can interleave a conflicting read or write between those steps. 
+**Atomic** operations solve this: <mark>an atomic operation happens as one indivisible step, so no other thread can observe it half-done</mark>. Under the hood, a read-modify-write atomic operation still involves a load, a modification, and a store, but the hardware guarantees that no other core can interleave a conflicting read or write between those steps. 
 
 On x86, for example, a locked instruction ensures exclusive access to the affected memory for the duration 
 of the operation; on modern Intel CPUs, this is commonly implemented through cache-line locking and cache 
@@ -238,21 +240,21 @@ It's worth being precise about what exactly is dangerous. A **data race** happen
 - two threads access the same memory location,
 - at least one of the accesses is a write,
 - at least one of the accesses is not atomic,
-- and the accesses are not ordered by synchronization
+- and the accesses are not ordered by synchronization.
 
 In C, C++ and Rust, a data race is **undefined behaviour**. Safe Rust prevents data races at compile
 time through ownership and borrowing: you can't share a `&mut` across threads, and types like
-`Cell` aren't `Sync`. That's why my examples above are pseudocode. Unsafe code must uphold the
+`Cell` aren't `Sync`. That's why examples above are pseudocode. Unsafe code must uphold the
 same rules manually.
 
 A **race condition** is a broader thing: the result of the program depends on the timing of threads.
-Safe Rust does *not* prevent those. For example, if two threads each do
+**Safe Rust does not prevent those**. For example, if two threads each do
 `if BALANCE.load(..) >= 100 { BALANCE.fetch_sub(100, ..) }`, every single operation is atomic, so
 there's no data race, but both threads can pass the check before either subtracts. The logic is
 still broken.
 
-So: **atomics remove data races, but they don't automatically make your algorithm correct.** For
-that you also need the right ordering, and sometimes a lock.
+So: <mark>atomics remove data races, but they don't automatically make your algorithm correct.</mark> For
+that you also need the right memory ordering, and sometimes a lock.
 
 ## What we need: atomicity and ordering
 
@@ -274,20 +276,23 @@ instruction by other code:
 - **Signal handlers** (Unix). The OS can pause your thread at any point and run a signal handler on
   the same thread, for example when you press Ctrl+C. If the handler sets a flag that your main loop
   reads, you have exactly the problem from example 2: the compiler may keep the flag in a register
-  and never re-read it. The fix is to make the flag an atomic (`AtomicBool` in Rust); in C, there is
-  also a special type just for this, `volatile sig_atomic_t`.
+  and never re-read it, so the loop never notices the signal.
 - **Interrupts** (embedded). On a microcontroller, an interrupt handler (ISR) can run between any two
-  instructions of `main` and touch the same variables. Embedded code often disables interrupts
-  around a critical section for exactly this reason.
+  instructions of `main` and touch the same variables. If `main` is halfway through updating a value
+  when the interrupt fires, the handler sees it half-updated, or its own write gets overwritten when
+  `main` continues.
 - **Hardware devices**. With memory-mapped I/O and DMA, a device can read or write memory that your
-  program also uses. Here you need *volatile* accesses (`ptr::read_volatile` / `write_volatile`),
-  which stop the compiler from removing or merging accesses. Be careful: volatile is **not** a
-  synchronization tool between threads. It doesn't give you atomicity or ordering for other cores.
+  program also uses. The compiler doesn't know the device exists. As far as it can tell, nothing
+  else touches that memory, so it may remove reads it considers redundant, merge or reorder writes,
+  or drop writes nobody seems to read, and the device never sees what you meant it to see.
+
+Each of these has its own tools and solutions, we may look at them in a later post.
 
 
 ## Learn more
 
 - Mara Bos, [*Rust Atomics and Locks*](https://marabos.nl/atomics/)
+- Herb Sutter [C++ and beyond: atomic weapons](https://www.youtube.com/watch?v=A8eCGOqgvH4)
 - Bryant & O'Hallaron, [*Computer Systems: A Programmer's Perspective*](https://csapp.cs.cmu.edu/)
 - Jeff Preshing, [Memory Ordering at Compile Time](https://preshing.com/20120625/memory-ordering-at-compile-time/)
 - Jeff Preshing, [Memory Reordering Caught in the Act](https://preshing.com/20120515/memory-reordering-caught-in-the-act/)
