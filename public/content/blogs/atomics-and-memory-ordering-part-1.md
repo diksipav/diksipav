@@ -90,8 +90,8 @@ And even if the compiler keeps the order, on CPUs with a weaker memory model (li
 in your phone and in Apple Silicon Macs), the hardware itself may make the write to `ready`
 visible to other cores before the write to `data`.
 
-So thread B can see `ready == true` and still read the old value of `data`, 0. In Rust and C++ 
-this program has a **data race** (more on that below), which is **undefined behaviour**, so formally anything can happen.
+So thread B can see `ready == true` and still read the old value of `data`, 0. Written like this, the 
+program has a **data race** (more on that below). In C++ and in unsafe Rust that’s **undefined behaviour**, so formally anything can happen. Safe Rust rejects it at compile time.
 
 We need a way to say: "the write to `ready` must not become visible before the write to `data`."
 
@@ -138,7 +138,7 @@ a modern CPU chip. The good news is that caches are kept **coherent** by the har
 protocols like [MESI](https://en.wikipedia.org/wiki/MESI_protocol)): once a write reaches a core's L1 
 cache, other cores won't keep seeing an old value of that location from their own caches.
 
-The trouble starts **before the cache**. Each core has a small **store buffer**. When a core performs a write, it puts the write in the store buffer and moves on immediately with other work, instead of waiting until the write reaches the cache. The buffered writes then flush to the cache in the background. Without this, every write would stall the core. The core that made the write sees its own buffered writes. **Other cores don't**, until the write leaves the buffer.
+The trouble starts **before the cache**. On x86 each core has a small **store buffer**. When a core performs a write, it puts the write in the store buffer and moves on immediately with other work, instead of waiting until the write reaches the cache. The buffered writes then flush to the cache in the background. Without this, every write would stall the core. The core that made the write sees its own buffered writes. **Other cores don't**, until the write leaves the buffer.
 
 Now consider two threads, each trying to enter a critical section. This is the core idea of
 classic locking algorithms like Dekker's and Peterson's (pseudocode):
