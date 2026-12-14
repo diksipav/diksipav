@@ -14,8 +14,8 @@ and I'd like to share what I've learned. This is the first post in a series wher
 
 Let's start with why we need atomics and memory ordering at all.
 
-As a former frontend engineer, I believed for a very long time that my code executes in the
-order I wrote it. Ofc it doesn't. Both the **compiler** and the **processor (hardware)** constantly rearrange
+You may already know that the code you write isn’t exactly the code that runs on the machine.
+Both the **compiler** and the **processor (hardware)** constantly rearrange
 our code to make it faster. They can reorder instructions, merge them, and remove them
 completely. The only promise they make is that the <mark>**observable behaviour of a single thread
 stays the same:**</mark> the program must behave as if it ran in the order you wrote it, from that thread's 
