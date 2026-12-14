@@ -141,7 +141,7 @@ cache, other cores won't keep seeing an old value of that location from their ow
 The trouble starts **before the cache**. On x86 each core has a small **store buffer**. When a core performs a write, it puts the write in the store buffer and moves on immediately with other work, instead of waiting until the write reaches the cache. The buffered writes then flush to the cache in the background. Without this, every write would stall the core. The core that made the write sees its own buffered writes. **Other cores don't**, until the write leaves the buffer.
 
 Now consider two threads, each trying to enter a critical section. This is the core idea of
-classic locking algorithms like Dekker's and Peterson's (pseudocode):
+classic locking algorithms like [Dekker's](https://en.wikipedia.org/wiki/Dekker%27s_algorithm) and [Peterson's](https://en.wikipedia.org/wiki/Peterson%27s_algorithm) (pseudocode):
 
 ```rust
 // shared, both start as 0
@@ -181,8 +181,7 @@ read, but to the other core it looks as if the read happened first. In effect, t
 reordered after a later load.
 
 This isn't theoretical. This is the one reordering that even x86, with its strong memory model,
-allows, and Jeff Preshing [caught it happening on real hardware](https://preshing.com/20120515/memory-reordering-caught-in-the-act/).
-We'll dig into store buffers and x86's memory model in a later post.
+allows, and Jeff Preshing [caught it happening on real hardware](https://preshing.com/20120515/memory-reordering-caught-in-the-act/). We'll dig into store buffers and x86's memory model in a later post.
 
 ## Atomicity: no torn or lost updates
 
