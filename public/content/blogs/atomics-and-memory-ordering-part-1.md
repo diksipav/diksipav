@@ -19,7 +19,9 @@ Both the **compiler** and the **processor (hardware)** constantly rearrange
 our code to make it faster. They can reorder instructions, merge them, and remove them
 completely. The only promise they make is that the <mark>**observable behaviour of a single thread
 stays the same:**</mark> the program must behave as if it ran in the order you wrote it, from that thread's 
-point of view. Which reorderings are allowed is defined by a memory model: the rules for what other threads can observe. The compiler follows the memory model of the programming language, and the CPU follows its own hardware memory model, which differs between architectures. The x86 memory model is quite different from those of ARM and POWER processors (stronger). Russ Cox's [Memory Models](https://research.swtch.com/mm) series is an excellent read and clearly explains the difference between hardware and programming language memory models.
+point of view. 
+
+Which reorderings are allowed is defined by a memory model: the rules for what other threads can observe. The compiler follows the memory model of the programming language, and the CPU follows its own hardware memory model, which differs between architectures. The x86 memory model is quite different (stronger) from those of ARM and POWER processors. Russ Cox's [Memory Models](https://research.swtch.com/mm) series is an excellent read and clearly explains the difference between hardware and programming language memory models.
 
 This post is a broad introduction to the surprises that hardware, and even more so compilers, can give us. 
 Throughout the series, I’ll mostly use Rust code, AT&T assembly syntax, and pseudocode.
