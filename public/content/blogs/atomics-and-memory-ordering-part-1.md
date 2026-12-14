@@ -7,19 +7,6 @@ seoDesc: How the compiler and CPU reorder your code, and why that leads to data 
 seoTags: 'Atomics, memory ordering, Rust atomics, compiler reordering, CPU reordering, store buffer, data race, race condition, concurrency, multithreading, x86-64'
 tags: '#software #rust'
 ---
-<!--
-SERIES: Atomics and locks, down to the hardware (x86-64, AT&T syntax)
-  1. Your code doesn't run in the order you wrote it   <- this post
-  2. Memory orderings and happens-before (the language memory model)
-  3. Atomic instructions on x86-64
-  4. The x86-64 memory model (TSO), fences, and what Rust's orderings compile to
-  5. Building a spinlock in assembly
-  6. From spinlock to mutex (see mutex.md)
-
-THIS POST: the motivation. Compiler reordering, the store buffer, lost/torn updates,
-data races vs race conditions. Ends with "we need atomicity and ordering";
-the orderings themselves are part 2.
--->
 
 Atomics and memory ordering bugged me for a long time, so I set out to do my own research,
 and I'd like to share what I've learned. This is the first post in a series where I'll go from
@@ -32,9 +19,10 @@ order I wrote it. Ofc it doesn't. Both the **compiler** and the **processor (har
 our code to make it faster. They can reorder instructions, merge them, and remove them
 completely. The only promise they make is that the <mark>**observable behaviour of a single thread
 stays the same:**</mark> the program must behave as if it ran in the order you wrote it, from that thread's 
-point of view.
+point of view. Which reorderings are allowed is defined by a memory model: the rules for what other threads can observe. The compiler follows the memory model of the programming language, and the CPU follows its own hardware memory model, which differs between architectures. The x86 memory model is quite different from those of ARM and POWER processors (stronger). Russ Cox's [Memory Models](https://research.swtch.com/mm) series is an excellent read and clearly explains the difference between hardware and programming language memory models.
 
-I'll mostly use Rust code, AT&T assembly dialect, and pseudocode throughout the series.
+This post is a broad introduction to the surprises that hardware, and even more so compilers, can give us. 
+Throughout the series, I’ll mostly use Rust code, AT&T assembly syntax, and pseudocode.
 
 ## One thread: reordering you never notice
 
@@ -66,15 +54,14 @@ them in either order, for example to make better use of registers. Compilers als
 (e.g. swapping inner and outer loops for better cache locality), hoist repeated calculations out of loops,
 keep values in registers instead of writing them to memory, and so much more.
 
-The CPU does its own version of this at run time. Modern cores execute instructions **out of
+The CPU does its own version of this at run time. Modern cores can execute instructions **out of
 order**: while one instruction waits for slow memory, the core runs later instructions that
-don't depend on it. Again, from the point of view of that single thread, everything looks as if
-it happened in program order.
+don't depend on it. Again, from the point of view of that single thread, everything looks as if it happened in 
+program order.
 
 ## Multiple threads: the illusion breaks
 
-Here's the catch: <mark>**the compiler optimises each thread in isolation.**</mark> It doesn't know which
-memory is shared with other threads, or when those threads read or write it. <mark>**Another thread looking at the same memory can see the effects in a different order.**</mark>
+Here's the catch: <mark>**the compiler optimises each thread in isolation.**</mark> It is allowed to assume that no other thread touches the memory it's working on, unless you tell it otherwise with atomics or other synchronization. So it treats shared memory like private memory, and <mark>**another thread looking at the same memory can see the effects in a different order.**</mark>
 
 ### Example 1: publishing data with a flag
 
@@ -109,7 +96,7 @@ We need a way to say: "the write to `ready` must not become visible before the w
 ### Example 2: the loop that never ends
 
 This one is interesting. Imagine a worker thread that spins until another thread tells it
-to stop (pseudocode again, can't happen in safe Rust, “in other languages it compiles, but it’s a data race):
+to stop (pseudocode again, can't happen in safe Rust, in other languages it compiles but it’s a data race):
 
 ```rust
 // shared
@@ -231,7 +218,8 @@ coherency rather than by asserting a bus lock. We will look at the hardware mech
 
 ## Data races vs race conditions
 
-It's worth being precise about what exactly is dangerous. A **data race** happens when:
+It's worth being precise about what exactly is dangerous. Here is the definition C++ uses, and Rust inherits it. 
+A **data race** happens when:
 
 - two threads access the same memory location,
 - at least one of the accesses is a write,
@@ -287,9 +275,9 @@ Each of these has its own tools and solutions, we may look at them in a later po
 
 ## Learn more
 
+- Russ Cox [Memory Models](https://research.swtch.com/mm)
 - Mara Bos [*Rust Atomics and Locks*](https://marabos.nl/atomics/)
 - Herb Sutter [C++ and beyond: atomic weapons](https://www.youtube.com/watch?v=A8eCGOqgvH4)
 - Bryant & O'Hallaron [*Computer Systems: A Programmer's Perspective*](https://csapp.cs.cmu.edu/)
 - Jeff Preshing [Memory Ordering at Compile Time](https://preshing.com/20120625/memory-ordering-at-compile-time/)
 - Jeff Preshing [Memory Reordering Caught in the Act](https://preshing.com/20120515/memory-reordering-caught-in-the-act/)
-- Russ Cox [Memory Models](https://research.swtch.com/mm)
