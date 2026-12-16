@@ -9,9 +9,8 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   const pathname = usePathname();
-  const enableBg = ["/", "/blog/", "/projects/", "/cover-letter/"].includes(
-    pathname,
-  );
+  // Dotted background only on the front page.
+  const enableBg = pathname === "/";
 
   return (
     <div

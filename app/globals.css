@@ -93,13 +93,15 @@
   pre,
   ul li {
     color: hsl(var(--muted-foreground));
-    font-family: var(--font-monospace);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* font-family: var(--font-monospace);*/
     font-weight: 400;
     box-sizing: border-box;
   }
 
   p {
-    font-size: 17px;
+    font-size: 16px;
+    color: hsl(0 0% 88%);
     line-height: 1.6;
     margin: 0 0 24px;
   }
