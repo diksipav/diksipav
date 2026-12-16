@@ -189,8 +189,11 @@
     @apply pl-7 mb-7 list-disc;
   }
 
-  ul li {
-    @apply text-base leading-snug;
+  /* List items in content match paragraph size (see `p` above). */
+  ul li,
+  ol li {
+    @apply leading-snug;
+    font-size: 16px;
   }
 
   ul li:not(:last-child) {

@@ -16,7 +16,7 @@ const ListItem = ({ title, href, date, tags }: ListItemProps) => {
     "px-0 text-foreground underline underline-offset-4 decoration-1 border-none hover:border-none hover:opacity-80 transition-opacity";
 
   return (
-    <li>
+    <li className="text-base">
       {isExternal ? (
         <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
           {title}
