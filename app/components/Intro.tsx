@@ -53,6 +53,19 @@ const Intro = () => {
         <p className="text-md mb-4">
           I love nature and anything that gets me outside.
         </p>
+        <p className="text-md mb-4 mt-10 font-medium">
+          On Dec 23, 2026, I started{" "}
+          <Link
+            href="/journal"
+            className={`text-md font-medium hover:cursor-pointer text-primary hover:border-primary`}
+          >
+            a journal
+          </Link>{" "}
+          to track my progress each day.
+          <br />
+          If you’re a hiring manager or looking to grow your tech team,
+          give it a look.
+        </p>
       </div>
 
       {/* Social Links */}

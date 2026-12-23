@@ -7,7 +7,6 @@ const links = [
   { href: "/blog", label: "blog" },
   { href: "/projects", label: "projects" },
   { href: "/cover-letter", label: "cover letter" },
-  // { href: "/photos", label: "photos" },
 ];
 
 const Nav = () => {
@@ -21,8 +20,14 @@ const Nav = () => {
         <Link
           key={href}
           href={href}
-          className={`text-md hover:cursor-pointer ${
-            isActive(href) ? "font-bold" : "font-medium"
+          aria-current={isActive(href) ? "page" : undefined}
+          // The underline is always there but transparent; it fades in on
+          // hover and stays visible on the active page. border-none replaces
+          // the global link hover border, so only one line ever shows.
+          className={`text-md font-medium hover:cursor-pointer whitespace-nowrap border-none hover:border-none underline underline-offset-[5px] decoration-1 transition-[text-decoration-color] duration-200 ease-in-out ${
+            isActive(href)
+              ? "decoration-current"
+              : "decoration-transparent hover:decoration-current"
           }`}
         >
           {label}

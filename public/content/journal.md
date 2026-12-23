@@ -1,0 +1,9 @@
+I’m starting this journal on December 23, 2026, to track my progress each day. After almost a year and a half without a job, I’ve started to feel low at times. Two nights ago I slept only ~5 hours due to being stressed about not getting interviews. It wasn’t the first time. But over the years I’ve trained myself to stay optimistic and productive under pressure, and to keep going when things get hard. These past 2y are far from the hardest thing I’ve been through (also, I kinda have choosen this path).
+
+A few weeks ago I passed some interviews, but that doesn’t mean much yet: I still need to find a team match and then wait for a visa. Honestly, I’m very proud of myself, and sometimes amazed, that I found the calm and focus to grind DSA for months in this brutal job market and amid the rapid rise of AI. Still, instead of feeling relieved, I sometimes feel worse, because I want to do something meaningful in the meantime and actually get paid for it.
+
+I’ll keep working on my own side projects, research, and blog posts, and keep preparing for interviews. The opportunities I have now come with long hiring processes, plus a visa wait on top, so I’d love to work on something concrete while I go through more interviews. If you think I could be a good fit for your project or team and need someone who can join soon, feel free to reach out. I'm open to full-stack/BE/systems/FDE roles ...
+
+I hope this journal will keep me accountable and leave less room for stress and overthinking. Along with my cover letter and the other things I’ve been working on, I hope it also gives future hiring managers a better sense of who I am. There are so many amazing topics and projects to work on, and I’m excited to keep going.
+
+#### 23.12.2026.
