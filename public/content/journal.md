@@ -8,4 +8,4 @@ Hm, I actually didn’t work as hard or as much today as I'm used to. I still ma
 
 #### 24.12.2026.
 
-Today and tomorrow aren’t great working days either, I had to travel to Belgrade to finish some things. I only managed to read the System-Level I/O chapter of CS:APP for 2h. For the first time I understood the meaning of `.(dot)` and `..(dot dot)` dir entries.
+Today and tomorrow aren’t great working days either, since I had to travel to Belgrade to finish some things. I only managed to read the System-Level I/O chapter of CS:APP for 2h. For the first time I understood the meaning of `.(dot)` and `..(dot dot)` dir entries. I also found out what the diff is between `size_t` and `ssize_t`, and solidified some other knowledge.
