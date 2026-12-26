@@ -6,15 +6,55 @@ I actually didn’t work as hard or as much today as I'm used to. I still made q
 
 #### 24.12.2026.
 
-Today and tomorrow aren’t great working days either, since I had to travel to Belgrade to finish some things. I only managed to read the System-Level I/O chapter of CS:APP for 2h. For the first time I understood the meaning of `.(dot)` and `..(dot dot)` dir entries. I also found out what the diff is between `size_t` and `ssize_t`, and solidified some other knowledge: Unix I/O model - all I/O on Linux/Unix is modeled as files (regular files, dirs, sockets, pipes, terminals). When an app opens a file, the kernel returns a small nonnegative integer called a file descriptor, which identifies the file in all subsequent operations on it. FD is always the lowest int not already open in that process. Each process starts with three open files: stdin (FD 0), stdout (FD 1), and stderr (FD 2). Types of files ...
+Today and tomorrow aren’t great working days either, since I had to travel to Belgrade to finish some things. I only managed to read the System-Level I/O chapter of CS:APP for 2h. For the first time I understood the meaning of `.(dot)` and `..(dot dot)` dir entries. I also found out what the diff is between `size_t` and `ssize_t`, and solidified some other knowledge: Unix I/O model - all I/O on Linux/Unix is modeled as files - seq of bites (regular files, dirs, sockets, pipes, terminals). When an app opens a file, the kernel returns a small nonnegative integer called a file descriptor, which identifies the file in all subsequent operations on it. Fd is always the lowest int not already open in that process. Each process starts with three open files: stdin (fd 0), stdout (fd 1), and stderr (fd 2). Types of files ...
 
 #### 25.12.2026.
 
 Continued reading CSA:PP: unbuffered vs buffered reads/writes, `stat/fstat`, `readdir`, `POSIX`, `errnos`.
-How kernel represent open files: descriptor table, file table, v-node table. File sharing (multiple simultaneous reads for example, or file sharing/copying between parent and child processes). I/O redirection: `dup2`. Short counts. `stat` file struct (file metadata) retrieved through `stat`, `lstat`, `fstat`.
+How kernel represent open files: descriptor table, file table, v-node table. File sharing (multiple simultaneous reads for example, or file sharing/copying between parent and child processes). I/O redirection: `dup2(oldfd, newfd)`. Short counts. `stat` file struct (file metadata) retrieved through `stat`, `lstat`, `fstat`.
 
 I made sure to completely be sure about: `POSIX` specifies the interfaces (C APIs, shell and utilities) that a conforming OS must provide. A program that uses only those interfaces has source code that is portable across POSIX systems, once recompiled. POSIX standardized much of the Unix I/O model, and the certified UNIX specification builds on POSIX with extra requirements. POSIX says nothing about implementation details like `ABI`s or `syscalls`. It defines nterfaces, not implementation.
 
-I finished the chapter and through endless chats with AI, I discovered [this post](https://lfg.popovicu.com/series/the-c-layer/why-c-is-the-linux-userspace-interface/). I am super happy as I already knew everything mentioned in the post (from the CS:APP book and previous explorations). I was super happy to see that I knew almost everything it covers (from the CS:APP book and my earlier explorations, the new things were mostly `glibc`, `musl` and `Alpine` and the post clarifies nicely boundaries between Unix, POSIX, and C std). It’s funny how I know by heart what `%rax`, `%rdi`, `%rsi`, and `%rd`x are used for. I’ve spent quite a lot of time reading assembly over the past month or two. I'm very excited about the follow-up posts.
+I finished the chapter and through endless chats with AI, I discovered [this post](https://lfg.popovicu.com/series/the-c-layer/why-c-is-the-linux-userspace-interface/). I was super happy to see that I knew almost everything it covers (from the CS:APP book and my earlier explorations, the new things were mostly `glibc`, `musl` and `Alpine` and the post clarifies nicely boundaries between Unix, POSIX, and C std). It’s funny how I know by heart what `%rax`, `%rdi`, `%rsi`, and `%rdx` are used for. I’ve spent quite a lot of time reading assembly over the past month or two. 
 
 #### 26.12.2026.
+
+I reread the [std vs Tokio mutex](https://pdiffley.dev/blog/rust_tokio_vs_std_mutex) post:
+
+Tokio’s mutex uses a std mutex internally and adds its own overhead on top, so the std mutex is probably always faster. But speed isn’t the main reason to prefer it. Blocking briefly on a std mutex is fine, and it makes more sense than using Tokio’s mutex, which would add task switching for such a short wait.
+
+The real difference shows up when a lock is held across an `.await`. Locking a std mutex blocks the whole thread until the lock is acquired. If a task holds the lock and then hits an `.await`, task will be suspended while holding the lock, and any other task that tries to lock the same mutex blocks its entire thread, possibly for a long time. Tokio’s `lock()` instead returns a future: while waiting for the lock, the task yields, so the thread can keep running other tasks.
+
+The post shows how holding std lock over `.await` can cause a deadlock. Say there’s only one thread, and two tasks hold the same std mutex across an `.await`. The first task takes the lock and yields at the `.await`. The second task then tries to lock and blocks the only thread. The first task can never resume to release the lock, so both are stuck forever.
+
+The compiler by default doesn’t always catch this. A std `MutexGuard` isn’t `Send`. Tokio’s multi-threaded runtime can resume a task on a different thread after any `.await`, so everything a future holds across an `.await` has to be `Send`, and `tokio::spawn` requires the whole future to be `Send`. Holding a std guard across an `.await` makes the future `!Send`, so spawning it fails to compile. But when a future never has to move between threads the same code compiles.
+
+To make it an error everywhere, there’s the [must_not_suspend](https://doc.rust-lang.org/nightly/nightly-rustc/rustc_lint/builtin/static.MUST_NOT_SUSPEND.html) lint on nightly, and on stable there’s Clippy’s [await_holding_lock](https://rust-lang.github.io/rust-clippy/master/index.html#await_holding_lock), which can be denied in `Cargo.toml`:
+
+```toml
+[lints.clippy]
+await_holding_lock = "deny"
+```
+
+The advice: use the std mutex by default, and configure the lint so holding it across an `.await` is always an error. That way you reach for Tokio’s mutex only when you really need to hold a lock across an `.await`.
+
+---
+
+Fixed few things in Tokio [io_uring](https://github.com/tokio-rs/tokio/pull/8757/changes/12240828faf25a0de3a5b459d5c09a1a34be49cd) PR.
+
+---
+
+Finished the last 25% of [rustlings](https://github.com/diksipav/rustlings).
+
+---
+
+Read [Async programming under Linux](https://unixism.net/loti/async_intro.html) post. 
+I also went through the `read`, `select`, `poll`, and `epoll` man pages. I spent quite a while making sure I really understood the following.
+
+`read` and `write` block by default. On sockets and pipes you can set `O_NONBLOCK`, so they return `EAGAIN` instead of blocking when the operation can't proceed immediately. 
+
+`select`, `poll`, and `epoll` are I/O multiplexing calls, meaning that you can use one thread to handle many fds. They monitor a set of file descriptors and tell you when one or more are ready for I/O. For a ready fd, read/write won't block.
+
+`select` and `poll` scale poorly. You pass the whole set of fds on every call and the kernel scans each one, so the cost grows with the number of fds. On Linux, `select` can't handle fd numbers >= 1024 ()! `epoll` keeps the interest list in the kernel, registered with `epoll_ctl`, and `epoll_wait` returns only the ready fds.
+
+Regular files are a limitation though. `select` and `poll` always report them as ready, even though a read may still block on disk, and `epoll_ctl` fails with `EPERM` for them. Readiness API can be explained as: for sockets, pipes and ttys, a read depends on someone else sending data, **which may never happen**. A write depends on someone else consuming data. The kernel buffer can fill up if the peer reads slowly or never reads, and then the write has to wait for space. With regular files, neither side depends on a peer. The data to read is always there, though fetching it from disk can take time, and writes normally go into the page cache and complete right away, with the kernel flushing to disk later. That is why readiness APIs are meaningful for sockets, pipes and ttys, and not for regular files.

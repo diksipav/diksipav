@@ -1,9 +1,7 @@
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import ReactMarkdown from 'react-markdown';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import vscDarkPlus from '@/lib/vsc-dark-plus';
-import '@/lib/prism-gas'; // AT&T x86-64 assembly highlighting for ```asm blocks
+import markdownComponents from '@/components/markdownComponents';
 import Layout from '@/components/Layout';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
@@ -166,33 +164,7 @@ export default async function BlogPostPage({
               children={content}
               rehypePlugins={[rehypeRaw, rehypeSlug]}
               remarkPlugins={[remarkGfm]}
-              components={{
-                // Let wide tables scroll sideways on small screens.
-                table({ node, ...props }) {
-                  return (
-                    <div className="table-wrapper">
-                      <table {...props} />
-                    </div>
-                  );
-                },
-                code({ node, className, children, ...props }) {
-                  const match = /language-(\w+)/.exec(className || '');
-                  return match ? (
-                    <SyntaxHighlighter
-                      style={vscDarkPlus}
-                      language={match[1]}
-                      PreTag="div"
-                      {...props}
-                    >
-                      {String(children).replace(/\n$/, '')}
-                    </SyntaxHighlighter>
-                  ) : (
-                    <code className={className} {...props}>
-                      {children}
-                    </code>
-                  );
-                },
-              }}
+              components={markdownComponents}
             />
           </article>
         )}

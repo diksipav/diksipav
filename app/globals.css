@@ -401,3 +401,11 @@
     }
   }*/
 }
+
+/* Prism wraps TOML table headers like `[lints.clippy]` in
+   <span class="token table">, which clashes with Tailwind's `.table`
+   utility (display: table) and splits the line. Keep tokens inline.
+   Unlayered on purpose so it wins over Tailwind's utilities layer. */
+code .token.table {
+  display: inline;
+}

@@ -5,6 +5,7 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import type { Metadata } from "next";
 import Layout from "@/components/Layout";
+import markdownComponents from "@/components/markdownComponents";
 
 export const metadata: Metadata = {
   title: "Journal | Dijana Pavlovic",
@@ -28,7 +29,11 @@ export default async function CoverLetterPage() {
   return (
     <Layout>
       <article className="prose prose-invert dark:prose-dark lg:prose-xl max-w-none">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]}>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[rehypeSlug]}
+          components={markdownComponents}
+        >
           {content}
         </ReactMarkdown>
       </article>
