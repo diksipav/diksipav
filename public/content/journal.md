@@ -89,4 +89,13 @@ I still have many questions, like: What exactly is RAID? What are virtual disks 
 
 ---
 
+Rebased on master and fixed conflicts for [Tokio io_uring PR](https://github.com/tokio-rs/tokio/pull/8757?overview=false).
+
 Up until now, I’d been viewing Tokio files in the Zed editor on my Mac, so all the Linux-only code (the code I was working on) was grayed out as inactive, since rust-analyzer analyzes code for the platform it runs on. I did use an OrbStack Linux VM to run tests and some mini examples to check my Tokio changes. I finally set everything up, and now I’m opening the Tokio repo in Zed as a remote project. I can see all the magic the language server brings! Sadly, I can’t explain how all this works yet. AI helped a lot.
+
+
+#### 28.12.2026.
+
+Read [select, poll, epoll](https://jvns.ca/blog/2017/06/03/async-io-on-linux--select--poll--and-epoll/#signal-driven-i-o-is-this-a-thing-people-use) by Julia Evans and checked deeper with AI some stuff:
+
+**Level-triggered** and **edge-triggered** are two ways an event notifier like `epoll` can report that a file descriptor is ready.
