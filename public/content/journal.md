@@ -4,9 +4,13 @@ I’m starting this journal on December 23, 2026, to track my work and progress 
 
 I actually didn’t work as hard or as much today as I'm used to. I still made quite a few changes to the [Tokio io_uring PR](https://github.com/tokio-rs/tokio/pull/8757), and I read [std vs Tokio mutex by pdiffley.dev](https://pdiffley.dev/blog/rust_tokio_vs_std_mutex). I want to go through that post one more time to make sure I understand everything. I also want to start writing a post on `io_uring`. I’ve learned a lot working on the Tokio PR, and there’s still so much to unpack and understand.
 
+---
+
 #### 24.12.2026.
 
 Today and tomorrow aren’t great working days either, since I had to travel to Belgrade to finish some things. I only managed to read the System-Level I/O chapter of CS:APP for 2h. For the first time I understood the meaning of `.(dot)` and `..(dot dot)` dir entries. I also found out what the diff is between `size_t` and `ssize_t`, and solidified some other knowledge: Unix I/O model - all I/O on Linux/Unix is modeled as files - seq of bites (regular files, dirs, sockets, pipes, terminals). When an app opens a file, the kernel returns a small nonnegative integer called a file descriptor, which identifies the file in all subsequent operations on it. Fd is always the lowest int not already open in that process. Each process starts with three open files: stdin (fd 0), stdout (fd 1), and stderr (fd 2). Types of files ...
+
+---
 
 #### 25.12.2026.
 
@@ -16,6 +20,8 @@ How kernel represent open files: descriptor table, file table, v-node table. Fil
 I made sure to completely be sure about: `POSIX` specifies the interfaces (C APIs, shell and utilities) that a conforming OS must provide. A program that uses only those interfaces has source code that is portable across POSIX systems, once recompiled. POSIX standardized much of the Unix I/O model, and the certified UNIX specification builds on POSIX with extra requirements. POSIX says nothing about implementation details like `ABI`s or `syscalls`. It defines nterfaces, not implementation.
 
 I finished the chapter and through endless chats with AI, I discovered [this post](https://lfg.popovicu.com/series/the-c-layer/why-c-is-the-linux-userspace-interface/). I was super happy to see that I knew almost everything it covers (from the CS:APP book and my earlier explorations, the new things were mostly `glibc`, `musl` and `Alpine` and the post clarifies nicely boundaries between Unix, POSIX, and C std). It’s funny how I know by heart what `%rax`, `%rdi`, `%rsi`, and `%rdx` are used for. I’ve spent quite a lot of time reading assembly over the past month or two. 
+
+---
 
 #### 26.12.2026.
 
@@ -59,4 +65,28 @@ I also went through the `read`, `select`, `poll`, and `epoll` man pages. I spent
 
 Regular files are a limitation though. `select` and `poll` always report them as ready, even though a read may still block on disk, and `epoll_ctl` fails with `EPERM` for them. Readiness API can be explained as: for sockets, pipes and ttys, a read depends on someone else sending data, **which may never happen**. A write depends on someone else consuming data. The kernel buffer can fill up if the peer reads slowly or never reads, and then the write has to wait for space. With regular files, neither side depends on a peer. The data to read is always there, though fetching it from disk can take time, and writes normally go into the page cache and complete right away, with the kernel flushing to disk later. That is why readiness API is meaningful for sockets, pipes and ttys, and not for regular files.
 
+---
+
 #### 27.12.2026.
+
+Read Error Handling chapter of [Programming Rust](https://www.oreilly.com/library/view/programming-rust-2nd/9781492052586/) book, I needed to add some context to errors in my Tokio PR, so now was a good moment to spend a bit more time on this. Some of my notes follow.
+
+Panic is per thread. There is a way to **catch stack unwinding**, allowing the thread to survive and continue running (Rust tests use this). Aborting happens on stack overflow, double panic (a `Drop` panics while the thread is already unwinding), allocation failure, and when `panic = "abort"` is set. The first thing a panicking thread does, before unwinding or aborting, is call the panic hook. The default hook writes the message and location to `stderr`, plus a backtrace if `RUST_BACKTRACE` is set. Use `std::panic::set_hook()` to replace it, for example to log panics through the tracing crate.
+
+Std's error types implement `std::error::Error` trait. Rust doesn't have exceptions, instead it uses the `Result` type. Result is `#[must_use]`, so the compiler warns if we ignore one. Use `err.downcast_ref::<T>()` on a `dyn Error` or `anyhow` error to check whether an error is a specific type T.
+
+The main function can return any type that implements the `std::process::Termination` trait. This trait has a single `report()` method, returning an `ExitCode`, that Rust calls on main's return value when main finishes. 
+
+Use `anyhow` mainly in apps, avoid in libs. Custom errors vs `thiserror`.
+
+---
+
+Read the half of [Data intensive applications](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/) 1st chapter: `OLTP` vs `OLAP` (traditional OLAP vs real-time analytics like ClickHouse): different queries, different use cases, different optimizations needed. Data warehouses. `ETL`( `extract-transform-load`). It is common that in microservice arch there is a separate DB per microservice. Data lakes (Avro, Parquet file formats): centralised data repos consisting of raw data in any format. Data lakes don't impose any schema, file formats etc, can be implemented with object stores. Warehouses are optimized for analytical queries that scan and aggregate huge amounts of data.
+
+Cloud services vs self-hosted systems (self-hosted systems often run off-the-shelf software instead of building everything custom). Loads vary over time, especially in analytical systems, where running a query needs lots of resources at once and then they can all sit idle. Vendor lock-in is an issue with cloud services, as there are no API standards. Cloud-native systems are often multitenant. Spark is a distributed analytics framework. Snowflake is a cloud-based analytical DB (data warehouse).
+
+I still have many questions, like: What exactly is RAID? What are virtual disks and when/where are they used?
+
+---
+
+Up until now, I’d been viewing Tokio files in the Zed editor on my Mac, so all the Linux-only code (the code I was working on) was grayed out as inactive, since rust-analyzer analyzes code for the platform it runs on. I did use an OrbStack Linux VM to run tests and some mini examples to check my Tokio changes. I finally set everything up, and now I’m opening the Tokio repo in Zed as a remote project. I can see all the magic the language server brings! Sadly, I can’t explain how all this works yet. AI helped a lot.
