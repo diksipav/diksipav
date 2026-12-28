@@ -96,6 +96,34 @@ Up until now, I’d been viewing Tokio files in the Zed editor on my Mac, so all
 
 #### 28.12.2026.
 
-Read [select, poll, epoll](https://jvns.ca/blog/2017/06/03/async-io-on-linux--select--poll--and-epoll/#signal-driven-i-o-is-this-a-thing-people-use) by Julia Evans and checked deeper with AI some stuff:
+Read [select, poll, epoll](https://jvns.ca/blog/2017/06/03/async-io-on-linux--select--poll--and-epoll/#signal-driven-i-o-is-this-a-thing-people-use) by Julia Evans and checked deeper with AI and web search the following stuff.
 
-**Level-triggered** and **edge-triggered** are two ways an event notifier like `epoll` can report that a file descriptor is ready.
+`Epoll` supports two completely different ways of telling your application that I/O is available: `level-triggered (LT)` and `edge-triggered (ET)`.
+
+**Level-trigerred Notification** tells you about I/O state: `epoll_wait()` reports a file descriptor as ready as long as data is available to read (or space is available to write). Every call to `epoll_wait()` will keep telling you the fd is ready until you drain the data. As long as data sits unread in the buffer, every `epoll_wait()` keeps returning that fd as ready. It is safe to read partial data and use blocking fds.
+
+**Edge-Triggered Notification (EPOLLET)** tells you about I/O event: `epoll_wait()` reports a file descriptor as ready only when a new I/O event occurs since the previous `epoll_wait()`. If data arrived and you did not read it all, `epoll_wait()` will NOT notify you again — unless more data arrives. If you read only part of the data on the first ready notification, the rest is silently stuck in the buffer with no more notifications. This means with edge-triggered mode, when you get a ready notification, you must read all available data immediately — keep reading until the system call returns `EAGAIN` or `EWOULDBLOCK`. That’s the signal that the buffer is empty. In ET mode, always wrap your read/write calls in a while() loop and break only when you get `EAGAIN` or `EWOULDBLOCK`. Any other exit from the loop (like reading a fixed number of bytes) risks leaving data in the buffer with no notification. With LT you never have to drain the fd in a loop, so you never make the extra read that would find an empty buffer and block.
+
+---
+
+Read Beej's [What is a socket?](https://beej.us/guide/bgnet/html/split/what-is-a-socket.html) chapter.
+There are many types of sockets. He talked here about **Internet Sockets**, which can further be classified as 
+**Stream sockets** (they use TCP) or **Datagram sockets** (connectionless, they use UDP) (there are more variants of internet sockets).
+
+---
+
+Opened a Tokio PR documenting a busy-loop in [UnixDatagram::send_to](https://github.com/tokio-rs/tokio/pull/9003). I spent a good part of the day tracing and understanding the system calls with `strace` on Linux, running the same repro on macOS, and reading the kernel's [unix_dgram_poll](https://github.com/torvalds/linux/blob/master/net/unix/af_unix.c#L3176) to see why an unconnected `UnixDatagram` keeps the CPU busy while a connected one sleeps: 
+
+On Linux, when an unconnected `UnixDatagram` sends to a receiver that doesn't read, the receiver's queue fills up. The underlying `sendto` call then fails with `EAGAIN`. Tokio waits for readiness, but `epoll_pwait` immediately reports `EPOLLOUT` again, because `unix_dgram_poll` only checks whether the sender's own buffer has space. An unconnected socket has no fixed peer, since the destination is given per call, so the kernel can't check the receiver's queue. The next `sendto` fails with `EAGAI`N again, and this cycle keeps the CPU busy.
+
+With connect followed by send, the socket has a fixed peer. `unix_dgram_poll` then also checks the peer's queue, so the socket isn't reported as writable until the receiver reads and makes room, and the task sleeps meanwhile.
+
+---
+
+Read 25% of [Tokio tutorial](https://tokio.rs/tokio/tutorial): Tasks in Tokio are very lightweight. Under the hood, they require only a single allocation and **64 bytes** of memory.
+- **Bounded by 'static (T: 'static)**:  It says the type holds no borrowed references that expire sooner than the end of the program. So a value of that type would be fine to keep around forever, though it doesn't have to be.
+- **Annotated by 'static (&'static T)**: reference to sth that is never freed (a string literal, a static item, a leaked mem).
+
+---
+
+#### 29.12.2026.
