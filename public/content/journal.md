@@ -127,3 +127,25 @@ Read 25% of [Tokio tutorial](https://tokio.rs/tokio/tutorial): Tasks in Tokio ar
 ---
 
 #### 29.12.2026.
+
+Started the day with Niko Matsakis [2027 will be a pivotal year for Rust](https://smallcultfollowing.com/babysteps/blog/2026/12/21/reflecting-on-2026/) post. Whenever I see Niko's name I get into the dreaming mode of how beautiful is if your job is to design programming languages. Rust embraices pragmatism over purity. Interesting: [Verify Rust Standard Library Effort](https://model-checking.github.io/verify-rust-std/).
+
+---
+
+Practised [Rate limiter system design](https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter): "fail-open" vs "fail-closed". `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After`. Prefixing non-standard HTTP headers with `X-` is deprecated. Clients: ID, IP, API key. Algorithms:
+- fixed window counter (downside: boundary effects),
+- sliding window log (downside is mem usage),
+- sliding window counter (2 counters per client: for the prev and the curr window, downside: approximation and using math),
+- token bucket (tokens, last_refill_time).
+
+Redis has automatic cleanup (`EXPIRE`) and atomic operations (`MULTI/EXEC`), is highly available, and includes replication for its sharded instances. Scale to multiple Redis instances with **consistent hashing** or use **Redis Cluster** (16,384 hash slots). To minimize latency overhead, the API gateway could maintain a pool of persistent TCP connections. Hot keys. Dynamic rule configuration: a dedicated DB and a poll-based approach (the gateway periodically queries the DB), or `ZooKeeper` (or `Redis` pub/sub) and a push-based approach.
+
+Also read Cloudflare [Global rate limiting](https://blog.cloudflare.com/global-rate-limiting/) (and [this](https://blog.cloudflare.com/rate-limiting/), and [this](https://blog.cloudflare.com/counting-things-a-lot-of-different-things)): Cloudflare edge servers used to run on `NGINX`, now they run on [Pingora](https://github.com/cloudflare/pingora). Pingora eliminates use of `Lua` scripting. Cloudflare RL uses sliding window aproximate algorithm and memcached. To further optimize they update counters asynchronously and only store/check a map of blocked clients to see if specific client is blocked at the moment, this map can be stored on each server and asynchronously updated. Rate limiting based on IP always hit the same data center in Cloudflare anycast, in this case rate limit counters work independently per data centers. 
+
+**Global rate limiting** works across data centers. There is hierarchy of counters: local counters in servers, they are aggregated in counters per data center, and these are forwarded to the region tier which are then shared between regions. Only some local counters become global, and they subscribe to higher tiers to get updated to aggregated values.
+
+---
+
+Read 30% of Chapter 19 (Concurrency) of the [Programming Rust](https://www.oreilly.com/library/view/programming-rust-2nd/9781492052586/) book. Panics are safe and per-thread: a panic in one thread doesn’t crash the others, and the parent sees it as an `Err` from `join()`. `Rayon` uses work-stealing and a pool of worker threads across which it balances work. A parallel call like `reduce_with` returns only after all of its parallel work has finished, so the closures can safely borrow local data.
+
+Channels transfer ownership of data from the sender thread to the receiver thread. Message passing means no need for shared memory and locks. Rust channels are fast because sending just moves a value (a shallow copy of a few bytes); heap data is never copied. Rust channels are carefully optimized, and the underlying queues are mostly lock-free. A problem can arise if the sender sends data much faster than the receiver can consume it: an unbounded `mpsc::channel()` grows uncontrollably and can use up all the system’s memory. That’s why `mpsc::sync_channel(cap)` exists: similarly to Unix pipes, when the channel is full, the sender blocks until there is space in it.
