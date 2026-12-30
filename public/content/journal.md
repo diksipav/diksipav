@@ -149,3 +149,7 @@ Also read Cloudflare [Global rate limiting](https://blog.cloudflare.com/global-r
 Read 30% of Chapter 19 (Concurrency) of the [Programming Rust](https://www.oreilly.com/library/view/programming-rust-2nd/9781492052586/) book. Panics are safe and per-thread: a panic in one thread doesn’t crash the others, and the parent sees it as an `Err` from `join()`. `Rayon` uses work-stealing and a pool of worker threads across which it balances work. A parallel call like `reduce_with` returns only after all of its parallel work has finished, so the closures can safely borrow local data.
 
 Channels transfer ownership of data from the sender thread to the receiver thread. Message passing means no need for shared memory and locks. Rust channels are fast because sending just moves a value (a shallow copy of a few bytes); heap data is never copied. Rust channels are carefully optimized, and the underlying queues are mostly lock-free. A problem can arise if the sender sends data much faster than the receiver can consume it: an unbounded `mpsc::channel()` grows uncontrollably and can use up all the system’s memory. That’s why `mpsc::sync_channel(cap)` exists: similarly to Unix pipes, when the channel is full, the sender blocks until there is space in it.
+
+#### 30.12.2026.
+
+Today I tried to understand how async Rust works, both at a high level and under the hood. I'll need a few more days (or weeks) on it. I want to build my own Future and executor and read through Tokio's code so it all clicks.
