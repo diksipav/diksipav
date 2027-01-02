@@ -154,8 +154,6 @@ Channels transfer ownership of data from the sender thread to the receiver threa
 
 I tried to understand how async Rust works, both at a high level and under the hood. I'll need a few more days (or weeks) on it. I want to build my own Future and executor and read through Tokio's code so it all clicks. I still need to build better understanding of it all in order to be able to write anything.
 
-I also had a few rough days because my dad drinks, often from the moment he wakes up. Over the past year I've been living in my hometown with him to save money. I spent 20 years doing my best to avoid this place, which is widely known for its sheer abundance of utterly awful people, and my childhood here was anything but nice. At least I've come to completely understand why some people decide to move to the woods, away from society. The nature here is superb, tho.
-
 #### 01.01.2027.
 
 It's a New Year! I was reading today about async and also spent time on understaing `io_uring` better, how it works under the hood and how `mmap` works as my understanding of virtual mem is still not solid. `io_uring` best plus is due to avoiding many system calls. Under the hood it uses 2 shared queues (submission and completion q). `io_uring_enter()` syscall is used to notify kernel if one or more `SQE` are added to the submission q. This syscall doesn't need to be called after every push to the queue. This is great but it can be even greater! Kernel is able to poll and check the submission q for new entries, so `io_uring_enter()` can completely be avoided. These 2 queues are shared `mmap`ed between kernel and processes.
